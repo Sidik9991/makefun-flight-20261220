@@ -27,7 +27,7 @@ const caps: DossierCaps = {
 
 try {
   writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps));
-  console.log('AURORA FREIGHT handed in: game, screenshots and dossier written.');
+  console.log('HEAVYWING handed in: game, screenshots and dossier written.');
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;
   console.error(`dossier refused: ${err.message}`);

@@ -1,14 +1,17 @@
-// Keyboard and mouse: arrows/WASD fly, Shift/Ctrl throttle, mouse steers
-// gently when held, and single keys work flaps, gear, lights and cargo.
+// Keyboard and mouse: WASD/arrows fly, Q/E choose which wing tank the
+// engine drinks from, hold Z/C to dump the left/right tank, V crossfeed,
+// Shift/Ctrl throttle, mouse steers gently when held.
 export function makeInput(canvas) {
   const keys = new Set();
   const input = {
-    roll: 0, pitch: 0, yaw: 0, throttleDelta: 0, throttleSet: null, brake: false,
+    roll: 0, pitch: 0, yaw: 0, throttleDelta: 0, throttleSet: null,
+    brake: false, feedSet: null, dumpL: false, dumpR: false,
     pressed: new Set(), mouseX: 0, mouseY: 0, mouseHeld: false,
   };
   addEventListener('keydown', (e) => {
     const k = e.key.toLowerCase();
-    if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
+    if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' ',
+      'pageup', 'pagedown'].includes(k)) e.preventDefault();
     if (!e.repeat) input.pressed.add(k);
     keys.add(k);
   });
@@ -28,7 +31,7 @@ export function makeInput(canvas) {
     const down = keys.has('s') || keys.has('arrowdown');
     input.roll = (right ? 1 : 0) - (left ? 1 : 0);
     input.pitch = (up ? 1 : 0) - (down ? 1 : 0);
-    input.yaw = (keys.has('e') ? 1 : 0) - (keys.has('q') ? 1 : 0);
+    input.yaw = (keys.has('.') ? 1 : 0) - (keys.has(',') ? 1 : 0);
     if (input.mouseHeld) {
       input.roll += input.mouseX * 0.9;
       input.pitch += -input.mouseY * 0.8;
@@ -39,6 +42,9 @@ export function makeInput(canvas) {
     input.throttleSet = null;
     for (let i = 0; i <= 9; i++) if (keys.has(String(i))) input.throttleSet = i / 9;
     input.brake = keys.has('b') || keys.has(' ');
+    input.feedSet = keys.has('q') ? 'L' : keys.has('e') ? 'R' : null;
+    input.dumpL = keys.has('z');
+    input.dumpR = keys.has('c');
     return input;
   };
   input.take = (key) => {

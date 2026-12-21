@@ -29,4 +29,4 @@ createServer(async (req, res) => {
     res.writeHead(404, { 'content-type': 'text/plain' });
     res.end('not found');
   }
-}).listen(port, () => console.log(`AURORA FREIGHT at http://localhost:${port}`));
+}).listen(port, () => console.log(`HEAVYWING at http://localhost:${port}`));

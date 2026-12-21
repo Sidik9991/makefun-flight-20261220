@@ -1,4 +1,5 @@
-// Deterministic hashing and noise: the same seed always builds the same arctic.
+// Deterministic hashing and noise: the same seed always builds the same
+// ember coast, the same 1,584-sortie contract book, the same faults.
 export function hash2(x, y, seed = 0) {
   let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(seed | 0, 974634211);
   h = Math.imul(h ^ (h >>> 13), 1274126177);
@@ -38,5 +39,3 @@ export function fbm(x, y, seed = 0, octaves = 4) {
 export const clamp = (v, lo, hi) => v < lo ? lo : v > hi ? hi : v;
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const wrapAngle = (a) => Math.atan2(Math.sin(a), Math.cos(a));
-export const deg = (rad) => rad * 180 / Math.PI;
-export const rad = (d) => d * Math.PI / 180;

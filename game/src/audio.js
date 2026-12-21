@@ -1,5 +1,6 @@
-// Synthesized twin-prop audio: engine drone tied to throttle, wind tied to
-// speed, and short chimes for gates, drops and landings. No audio files.
+// Synthesized audio: engine drone tied to throttle (sputtering when the
+// feed tank runs dry), wind tied to speed, valve clunks, dump hiss and
+// short chimes. No audio files.
 export function makeAudio() {
   let ctx = null, engine = null, engineGain = null, windGain = null, muted = false;
   function ensure() {
@@ -33,13 +34,16 @@ export function makeAudio() {
   return {
     unlock: ensure,
     toggleMute() { muted = !muted; if (engineGain) engineGain.gain.value = 0; return muted; },
-    update(throttle, speed, airborne) {
+    update(throttle, speed, airborne, starved, dumping) {
       if (!ctx || muted) return;
-      engine.frequency.value = 46 + throttle * 74;
-      engineGain.gain.value = 0.015 + throttle * 0.05;
-      windGain.gain.value = airborne ? Math.min(0.09, speed * 0.0011) : 0.004;
+      const sputter = starved ? (Math.sin(performance.now() * 0.03) > 0 ? 0.35 : 1) : 1;
+      engine.frequency.value = (46 + throttle * 74) * (starved ? 0.72 : 1);
+      engineGain.gain.value = (0.015 + throttle * 0.05) * sputter;
+      windGain.gain.value = (airborne ? Math.min(0.09, speed * 0.0011) : 0.004)
+        + (dumping ? 0.05 : 0);
     },
     gate: () => { blip(880); setTimeout(() => blip(1320), 90); },
+    valve: () => blip(240, 0.09, 'square', 0.08),
     drop: () => blip(520, 0.3, 'triangle'),
     land: (grade) => blip(grade === 'S' ? 1046 : 392, 0.35, 'triangle', 0.16),
     warn: () => blip(196, 0.22, 'square', 0.07),
